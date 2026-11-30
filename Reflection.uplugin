@@ -1,69 +1,23 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.5.1",
-	"FriendlyName": "Reflection",
-	"Description": "Reconstruction Toolkit for Unreal Engine",
+	"VersionName": "1.0.0",
+	"FriendlyName": "Reflection-HN-Alphas",
+	"Description": "Toolkit for Hello Neighbor alpha reconstruction. Supports through UE 4.8 - 4.13",
 	"Category": "Tools",
-	"CreatedBy": "JsonAsAsset",
-	"CreatedByURL": "https://github.com/JsonAsAsset",
+	"CreatedBy": "GonnnL-Code (Reflection fork)",
 	"DocsURL": "",
 	"MarketplaceURL": "",
 	"SupportURL": "",
+	"EnabledByDefault": true,
 	"CanContainContent": false,
 	"IsBetaVersion": false,
-	"IsExperimentalVersion": false,
 	"Installed": false,
 	"Modules": [
 		{
 			"Name": "Reflection",
 			"Type": "Editor",
-			"LoadingPhase": "PostDefault",
-			"PlatformDenyList": [
-				"Android"
-			]
-		},
-		{
-			"Name": "Detex",
-			"Type": "Editor",
-			"LoadingPhase": "Default",
-			"PlatformDenyList": [
-				"Android"
-			]
-		},
-		{
-			"Name": "NVTT",
-			"Type": "Editor",
-			"LoadingPhase": "Default",
-			"PlatformDenyList": [
-				"Android"
-			]
-		}
-	],
-	"Plugins": [
-		{
-			"Name": "Niagara",
-			"Enabled": true
-		},
-		{
-			"Name": "AudioModulation",
-			"Enabled": true,
-			"Optional": true
-		},
-		{
-			"Name": "ControlRig",
-			"Enabled": true,
-			"Optional": true
-		},
-		{
-			"Name": "PluginUtils",
-			"Enabled": true,
-			"Optional": true
-		},
-		{
-			"Name": "CurveExpression",
-			"Enabled": true,
-			"Optional": true
+			"LoadingPhase": "PostDefault"
 		}
 	]
 }

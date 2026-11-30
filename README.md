@@ -14,7 +14,9 @@
 
 <div>
 
-Reflection takes assets from [FModel](https://github.com/4sval/FModel), and puts them straight in your project: materials, data tables, physics assets, and more.
+This reflection takes UE4.8-4.13 assets from [FModel](https://github.com/4sval/FModel), and puts them straight in your project: materials, data tables, physics assets, and more.
+
+Forked to work with Hello Neighbor alphas.
 
 [![Tutorial](https://img.shields.io/badge/Setup-Tutorial-000000?style=for-the-badge)](https://www.youtube.com/watch?v=M28If8DOUXk)
 

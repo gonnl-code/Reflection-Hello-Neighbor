@@ -20,6 +20,9 @@ jobs:
           $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
           Start-Process -FilePath $vsInstaller -ArgumentList "modify", "--installPath", "`"$vsPath`"", "--add", "Microsoft.VisualStudio.Component.VC.140", "--quiet", "--norestart", "--nocache" -Wait
 
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
       - name: Cache UE 4.12 Engine Tools
         id: cache-ue4
         uses: actions/cache@v4
@@ -32,6 +35,7 @@ jobs:
         run: |
           git clone --depth 1 --branch 4.12 https://${{ secrets.UE_GITHUB_TOKEN }}@github.com/EpicGames/UnrealEngine.git UE4
           cd UE4
+          (Get-Content Engine\Build\Commit.gitdeps.xml) -replace 'http://unrealengine.com', 'https://unrealengine.com' | Set-Content Engine\Build\Commit.gitdeps.xml
           .\Setup.bat --force
           .\GenerateProjectFiles.bat -2015
           msbuild Engine\Intermediate\ProjectFiles\UE4.vcxproj /p:Configuration="Development Editor" /p:Platform=Win64 /t:UnrealHeaderTool;ShaderCompileWorker
@@ -48,3 +52,4 @@ jobs:
         with:
           name: Reflection-Plugin-4.12
           path: PackagedPlugin/
+

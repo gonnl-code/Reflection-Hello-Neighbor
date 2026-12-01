@@ -30,7 +30,7 @@ jobs:
       - name: Download & Build Minimal UE 4.12 (First Run Only)
         if: steps.cache-ue4.outputs.cache-hit != 'true'
         run: |
-          git clone --depth 1 --branch 4.12 https://${{ secrets.UE_GITHUB_TOKEN }}@://github.com UE4
+          git clone --depth 1 --branch 4.12 https://${{ secrets.UE_GITHUB_TOKEN }}@github.com/EpicGames/UnrealEngine.git UE4
           cd UE4
           .\Setup.bat --force
           .\GenerateProjectFiles.bat -2015

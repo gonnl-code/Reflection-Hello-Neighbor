@@ -35,10 +35,12 @@ jobs:
         run: |
           git clone --depth 1 --branch 4.12 https://${{ secrets.UE_GITHUB_TOKEN }}@github.com/EpicGames/UnrealEngine.git UE4
           cd UE4
-          (Get-Content Engine\Build\Commit.gitdeps.xml) -replace 'http://unrealengine.com', 'https://unrealengine.com' | Set-Content Engine\Build\Commit.gitdeps.xml
+          $xml = Get-Content Engine\Build\Commit.gitdeps.xml -Raw
+          $xml = $xml.Replace("http:", "https:")
+          Set-Content Engine\Build\Commit.gitdeps.xml $xml
           .\Setup.bat --force
           .\GenerateProjectFiles.bat -2015
-          msbuild Engine\Intermediate\ProjectFiles\UE4.vcxproj /p:Configuration="Development Editor" /p:Platform=Win64 /t:UnrealHeaderTool;ShaderCompileWorker
+          msbuild Engine\Intermediate\ProjectFiles\UE4.vcxproj /p:Configuration="Development Editor" /p:Platform=Win64 "/t:UnrealHeaderTool;ShaderCompileWorker"
 
       - name: Build & Package Reflection Plugin
         run: |

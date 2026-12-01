@@ -1,0 +1,63 @@
+name: Build and Release UE4 Plugin (4.8 - 4.13)
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: self-hosted
+    strategy:
+      fail-fast: false
+      matrix:
+        ue_version: ["4.8", "4.9", "4.10", "4.11", "4.12", "4.13"]
+
+    steps:
+      - name: Checkout Plugin Source
+        uses: actions/checkout@v4
+        with:
+          path: PluginSource
+
+      - name: Build Plugin (UE 4.13+)
+        if: matrix.ue_version == '4.13'
+        run: |
+          "C:\Program Files\Epic Games\UE_4.13\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
+            -Plugin="${{ github.workspace }}\PluginSource\YourPluginName.uplugin" `
+            -Package="${{ github.workspace }}\PackagedPlugin" `
+            -TargetPlatforms=Win64 `
+            -Rocket
+
+      - name: Build Plugin via Host Project (UE 4.8 - 4.12)
+        if: matrix.ue_version != '4.13'
+        run: |
+          $ver = "${{ matrix.ue_version }}"
+          $ueDir = "C:\Program Files\Epic Games\UE_$ver"
+          $hostDir = "${{ github.workspace }}\HostProject"
+          
+          # Create minimal host .uproject
+          New-Item -ItemType Directory -Force -Path "$hostDir\Plugins\YourPluginName" | Out-Null
+          Copy-Item -Path "${{ github.workspace }}\PluginSource\*" -Destination "$hostDir\Plugins\YourPluginName" -Recurse -Force
+          '{"FileVersion": 3, "EngineAssociation": "' + $ver + '", "Plugins": [{"Name": "YourPluginName", "Enabled": true}]}' | Out-File -FilePath "$hostDir\HostProject.uproject" -Encoding ascii
+
+          # Compile editor binaries for the plugin
+          & "$ueDir\Engine\Build\BatchFiles\Build.bat" HostProjectEditor Win64 Development "$hostDir\HostProject.uproject" -rocket -NoHotReloadFromIDE
+
+          # Stage compiled plugin output
+          New-Item -ItemType Directory -Force -Path "${{ github.workspace }}\PackagedPlugin" | Out-Null
+          Copy-Item -Path "$hostDir\Plugins\YourPluginName\*" -Destination "${{ github.workspace }}\PackagedPlugin" -Recurse -Force
+
+      - name: Zip Compiled Plugin
+        run: |
+          Compress-Archive -Path "${{ github.workspace }}\PackagedPlugin\*" `
+            -DestinationPath "${{ github.workspace }}\YourPluginName-UE${{ matrix.ue_version }}-${{ github.ref_name }}.zip" -Force
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          files: ${{ github.workspace }}\YourPluginName-UE${{ matrix.ue_version }}-${{ github.ref_name }}.zip
+          generate_release_notes: true

@@ -1,1 +1,49 @@
+name: Build Reflection Plugin (UE 4.12)
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout Plugin
+        uses: actions/checkout@v4
+        with:
+          path: Plugin
+
+      - name: Auto-Find & Download UE 4.12
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          mkdir UE4
+          $owner = "${{ github.repository_owner }}"
+          # Automatically searches your repos for one containing the v4.12 release
+          $repos = gh repo list $owner --json name --jq '.[].name'
+          foreach ($r in $repos) {
+            if (gh release view v4.12 --repo "$owner/$r" 2>$null) {
+              $engineRepo = "$owner/$r"
+              break
+            }
+          }
+          gh release download v4.12 --repo $engineRepo --dir UE4
+          7z x UE4\UE4.12.7z.001 -oUE4\
+          del UE4\UE4.12.7z.*
+
+      - name: Install VS 2015 Build Tools (v140)
+        run: |
+          choco install visualstudio2015buildtools -y
+
+      - name: Build & Package Reflection Plugin
+        run: |
+          ${{ github.workspace }}\UE4\Engine\Build\BatchFiles\RunUAT.bat BuildPlugin `
+            -Plugin="${{ github.workspace }}\Plugin\Reflection.uplugin" `
+            -Package="${{ github.workspace }}\PackagedPlugin" `
+            -Rocket
+
+      - name: Upload Compiled Plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reflection-Plugin-4.12
+          path: PackagedPlugin/

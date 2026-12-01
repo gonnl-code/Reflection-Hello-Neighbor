@@ -1,4 +1,4 @@
-name: Build and Release UE4 Plugin (4.8 - 4.13)
+name: Build Plugin
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "${{ github.workspace }}\PackagedPlugin" | Out-Null
           Copy-Item -Path "$hostDir\Plugins\YourPluginName\*" -Destination "${{ github.workspace }}\PackagedPlugin" -Recurse -Force
 
-      - name: Zip Compiled Plugin
+      - name: Compiled Plugin
         run: |
           Compress-Archive -Path "${{ github.workspace }}\PackagedPlugin\*" `
             -DestinationPath "${{ github.workspace }}\YourPluginName-UE${{ matrix.ue_version }}-${{ github.ref_name }}.zip" -Force

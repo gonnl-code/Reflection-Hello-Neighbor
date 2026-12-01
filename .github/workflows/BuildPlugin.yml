@@ -8,32 +8,30 @@ jobs:
   build:
     runs-on: windows-2022
     steps:
-      - name: Checkout Plugin
+      - name: Checkout Reflection Plugin
         uses: actions/checkout@v4
         with:
           path: Plugin
 
-      - name: Auto-Find & Download UE 4.12
-        env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
-        run: |
-          mkdir UE4
-          $owner = "${{ github.repository_owner }}"
-          # Automatically searches your repos for one containing the v4.12 release
-          $repos = gh repo list $owner --json name --jq '.[].name'
-          foreach ($r in $repos) {
-            if (gh release view v4.12 --repo "$owner/$r" 2>$null) {
-              $engineRepo = "$owner/$r"
-              break
-            }
-          }
-          gh release download v4.12 --repo $engineRepo --dir UE4
-          7z x UE4\UE4.12.7z.001 -oUE4\
-          del UE4\UE4.12.7z.*
-
       - name: Install VS 2015 Build Tools (v140)
         run: |
           choco install visualstudio2015buildtools -y
+
+      - name: Cache UE 4.12 Engine Tools
+        id: cache-ue4
+        uses: actions/cache@v4
+        with:
+          path: UE4
+          key: ue4-4.12-win64-buildtools
+
+      - name: Download & Build Minimal UE 4.12 (First Run Only)
+        if: steps.cache-ue4.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch 4.12 https://${{ secrets.UE_GITHUB_TOKEN }}@://github.com UE4
+          cd UE4
+          .\Setup.bat --force
+          .\GenerateProjectFiles.bat
+          msbuild Engine\Intermediate\ProjectFiles\UE4.vcxproj /p:Configuration="Development Editor" /p:Platform=Win64 /t:UnrealHeaderTool;ShaderCompileWorker
 
       - name: Build & Package Reflection Plugin
         run: |
